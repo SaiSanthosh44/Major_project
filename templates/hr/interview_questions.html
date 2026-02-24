@@ -1,0 +1,19 @@
+{% extends 'hr/hrbase.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4 text-center">Interview Questions for {{ interview.candidate.name }}</h2>
+
+    <p><strong>Job Description:</strong> {{ interview.job_description }}</p>
+
+    <ul class="list-group">
+        {% for question in questions %}
+            <li class="list-group-item">{{ question }}</li>
+        {% endfor %}
+    </ul>
+
+    <div class="mt-3">
+        <a href="{% url 'scheduled_interviews' %}" class="btn btn-secondary">Back</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "hr/hrbase.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4">Upload Job Description</h2>
+    
+    <!-- Form for HR to input Job Description -->
+    <form method="POST">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="job_description" class="form-label">Job Description:</label>
+            <textarea class="form-control" id="job_description" name="job_description" rows="5" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit</button>
+    </form>
+
+    <!-- Display error message if any -->
+    {% if error %}
+        <div class="alert alert-danger mt-3">{{ error }}</div>
+    {% endif %}
+    
+    <!-- Display Candidates Table if Results Exist -->
+    {% if candidates %}
+        <h3 class="mt-5">Candidate Match Results</h3>
+        <div class="table-responsive">
+            <table class="table table-bordered mt-3">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Match Score (%)</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for candidate in candidates %}
+                        <tr>
+                            <td>{{ candidate.name }}</td>
+                            <td>{{ candidate.email }}</td>
+                            <td>{{ candidate.score }}</td>
+                            <td>
+                                <form method="POST" action="{% url 'shortlist_candidate' %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="name" value="{{ candidate.name }}">
+                                    <input type="hidden" name="email" value="{{ candidate.email }}">
+                                    <input type="hidden" name="score" value="{{ candidate.score }}">
+                                    <button type="submit" class="btn btn-success">Shortlist</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

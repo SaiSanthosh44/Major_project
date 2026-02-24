@@ -1,0 +1,56 @@
+{% extends "user/userbase.html" %}
+{% block content %}
+<div class="container mt-5">
+    <h2 class="text-center mb-4">ATS Resume Matcher</h2>
+    <div class="card shadow-lg p-4 bg-light">
+        <form method="POST">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="job_description" class="form-label">Enter Job Description:</label>
+                <textarea class="form-control" name="job_description" rows="5" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Check Match</button>
+        </form>
+
+        {% if score is not None %}
+            <div class="alert alert-success mt-4 text-center">
+                <h3>Your Resume Match Score: <strong>{{ score|floatformat:2 }}%</strong></h3>
+            </div>
+            
+            <div class="card mt-4 p-3">
+                <h4 class="mb-3">Matching Analysis</h4>
+
+                <!-- Matched Keywords -->
+                <p><strong>Matched Keywords:</strong></p>
+                <div class="mb-3">
+                    {% if matched_keywords %}
+                        {% for keyword in matched_keywords %}
+                            <span class="badge bg-success me-1">{{ keyword }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <span class="text-danger">No matches found</span>
+                    {% endif %}
+                </div>
+
+                <!-- Unmatched Keywords -->
+                <p><strong>Unmatched Keywords:</strong></p>
+                <div>
+                    {% if unmatched_keywords %}
+                        {% for keyword in unmatched_keywords %}
+                            <span class="badge bg-danger me-1">{{ keyword }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <span class="text-success">All keywords matched!</span>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+
+        {% if error %}
+            <div class="alert alert-danger mt-4 text-center">
+                <p>{{ error }}</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

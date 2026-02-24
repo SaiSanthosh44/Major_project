@@ -1,0 +1,114 @@
+{% extends "hr/hrbase.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4 text-center">Shortlisted Candidates</h2>
+
+    <!-- Success Popup -->
+    {% if messages %}
+    <div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="successModalLabel">Success</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    {% for message in messages %}
+                    <p>{{ message }}</p>
+                    {% endfor %}
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Contact</th>
+                    <th>Job Description</th>
+                    <th>Schedule Interview</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for candidate in candidates %}
+                <tr>
+                    <td>{{ candidate.name }}</td>
+                    <td>{{ candidate.email }}</td>
+                    <td>{{ candidate.contact }}</td>
+                    <td>{{ candidate.job_description }}</td>
+                    <td>
+                        <button class="btn btn-primary schedule-btn"
+                            data-bs-toggle="modal"
+                            data-bs-target="#scheduleModal"
+                            data-candidate-id="{{ candidate.id }}">
+                            Schedule Interview
+                        </button>
+
+                        <!-- Delete Button with Confirmation -->
+                        <form method="POST" action="{% url 'delete_candidate' candidate.id %}" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this candidate?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Schedule Interview Modal -->
+<div class="modal fade" id="scheduleModal" tabindex="-1" aria-labelledby="scheduleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="scheduleModalLabel">Schedule Interview</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="{% url 'schedule_interview' %}">
+                    {% csrf_token %}
+                    <input type="hidden" id="candidateId" name="candidate_id">
+                    <div class="mb-3">
+                        <label for="interviewDate" class="form-label">Interview Date</label>
+                        <input type="date" class="form-control" id="interviewDate" name="interview_date" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="interviewTime" class="form-label">Interview Time</label>
+                        <input type="time" class="form-control" id="interviewTime" name="interview_time" required>
+                    </div>
+                    <button type="submit" class="btn btn-success">Confirm</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript for Modal -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    let scheduleBtns = document.querySelectorAll(".schedule-btn");
+    let candidateIdInput = document.getElementById("candidateId");
+
+    scheduleBtns.forEach(button => {
+        button.addEventListener("click", function() {
+            let candidateId = this.getAttribute("data-candidate-id");
+            candidateIdInput.value = candidateId;
+        });
+    });
+
+    {% if messages %}
+    var successModal = new bootstrap.Modal(document.getElementById('successModal'));
+    successModal.show();
+    {% endif %}
+});
+</script>
+{% endblock %}

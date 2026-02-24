@@ -1,0 +1,42 @@
+{% extends 'hr/hrbase.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4 text-center">Scheduled Interviews</h2>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>Candidate Name</th>
+                    <th>Email</th>
+                    <th>Contact</th>
+                    <th>Interview Date</th>
+                    <th>Interview Time</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for interview in interviews %}
+                    <tr>
+                        <td>{{ interview.candidate.name }}</td>
+                        <td>{{ interview.candidate.email }}</td>
+                        <td>{{ interview.candidate.contact }}</td>
+                        <td>{{ interview.interview_date }}</td>
+                        <td>{{ interview.interview_time }}</td>
+                        <td>
+                            <a href="{% url 'interview_questions' interview.id %}" class="btn btn-primary btn-sm">
+                                Interview Questions
+                            </a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">No scheduled interviews found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
